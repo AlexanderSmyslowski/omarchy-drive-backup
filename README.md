@@ -3,7 +3,7 @@
 A small [Omarchy](https://omarchy.org) 4 shell plugin that shows the state of
 your Google Drive backup in the bar and gives you the common actions in a
 panel. It is a front end for the Linux edition of
-[gdrive-tiger-backup](https://github.com/AlexanderSmyslowski/gdrive-tiger-backup);
+[drive-backup](https://github.com/AlexanderSmyslowski/gdrive-tiger-backup);
 it does no backing up of its own.
 
 ## What it shows
@@ -19,7 +19,7 @@ the same rules as the tool's Waybar module:
 | stale   | last success 36 hours ago or more      | cloud-alert in the theme's urgent color |
 | never   | no successful backup yet               | cloud-outline |
 
-It checks `gdrive-tiger-backup status --json` every 60 seconds (configurable
+It checks `drive-backup status --json` every 60 seconds (configurable
 with the widget setting `refreshIntervalSec`), every 10 seconds while a
 backup runs, and right after you start an action. Left click opens the panel,
 right click refreshes.
@@ -27,15 +27,15 @@ right click refreshes.
 **Panel:** state, last run, last success, schedule, and every destination with
 its last success. Buttons:
 
-- **Back up now** runs `gdrive-tiger-backup run` in the background.
-- **Dry run** opens a terminal with `gdrive-tiger-backup check`.
-- **Show log** opens a terminal with `gdrive-tiger-backup log`.
-- **Connect Google** opens a terminal with `gdrive-tiger-backup connect`.
+- **Back up now** runs `drive-backup run` in the background.
+- **Dry run** opens a terminal with `drive-backup check`.
+- **Show log** opens a terminal with `drive-backup log`.
+- **Connect Google** opens a terminal with `drive-backup connect`.
 - **Set up with my agent** (only before the first backup) runs
-  `gdrive-tiger-backup agent`: your default Omarchy agent walks you through
+  `drive-backup agent`: your default Omarchy agent walks you through
   Google's console one page at a time and does the rest (connect, choose the
   disk, dry run). Without a default agent the terminal shows the task to give
-  any agent; `gdrive-tiger-backup setup` is the manual way.
+  any agent; `drive-backup setup` is the manual way.
 
 The panel works with the keyboard as well: arrows or `j`/`k` move between the
 buttons, Return runs one, `r` refreshes, Esc closes.
@@ -45,12 +45,12 @@ If the command is not installed, the panel shows the install commands instead.
 ## Requirements
 
 - Omarchy 4 ("Quattro") with its Quickshell-based shell
-- the gdrive-tiger-backup Linux edition, installed and set up:
+- the drive-backup Linux edition, installed and set up:
 
   ```bash
   git clone https://github.com/AlexanderSmyslowski/gdrive-tiger-backup.git
   gdrive-tiger-backup/packaging/linux/install.sh
-  gdrive-tiger-backup setup
+  drive-backup agent     # or by hand: drive-backup setup
   ```
 
   The installer puts the command into `~/.local/bin`. See its
@@ -79,7 +79,7 @@ Omarchy plugins cannot add menu rows themselves; the menu reads only Omarchy's
 own file and your `~/.config/omarchy/extensions/omarchy-menu.jsonc`. Run once:
 
 ```bash
-gdrive-tiger-backup omarchy-menu
+drive-backup omarchy-menu
 ```
 
 It adds a "Drive Backup" submenu (Show Status, Back Up Now, Dry Run, Show Log)
@@ -90,7 +90,7 @@ the bar.
 ## What it does not do
 
 - It never reads your rclone configuration, Google tokens, or the Google
-  client JSON. It only runs `gdrive-tiger-backup` with fixed arguments
+  client JSON. It only runs `drive-backup` with fixed arguments
   (`status --json`, `run`, `check`, `log`, `connect`, `setup`) and never
   builds a command line from status data.
 - It does not install, update, or configure the backup tool.

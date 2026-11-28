@@ -4,7 +4,7 @@ import Quickshell.Io
 import qs.Commons
 import "Model.js" as Model
 
-// Talks to the gdrive-tiger-backup command and nothing else. Every call uses a
+// Talks to the drive-backup command and nothing else. Every call uses a
 // fixed argument list; no status field is ever put into a command line, and
 // no rclone, token or Google client file is read here.
 Item {
@@ -26,7 +26,7 @@ Item {
   // the same reason Util.execArgv uses `bash -l`. The script is constant;
   // arguments stay positional, and 127 means "not installed".
   readonly property var statusCommand: ["bash", "-lc",
-    'command -v gdrive-tiger-backup >/dev/null 2>&1 || exit 127; exec gdrive-tiger-backup "$@"',
+    'command -v drive-backup >/dev/null 2>&1 || exit 127; exec drive-backup "$@"',
     "bash", "status", "--json"]
 
   property bool _refreshPending: false
@@ -64,7 +64,7 @@ Item {
   // the engine's own lock refuses a second run.
   function backUpNow() {
     if (!installed || backupState === "running") return
-    Util.execArgv(["gdrive-tiger-backup", "run"])
+    Util.execArgv(["drive-backup", "run"])
     kick()
   }
 
@@ -75,12 +75,12 @@ Item {
     kick()
   }
 
-  function dryRun() { if (installed) openTerminal("gdrive-tiger-backup check") }
-  function showLog() { if (installed) openTerminal("gdrive-tiger-backup log") }
-  function connectGoogle() { if (installed) openTerminal("gdrive-tiger-backup connect") }
+  function dryRun() { if (installed) openTerminal("drive-backup check") }
+  function showLog() { if (installed) openTerminal("drive-backup log") }
+  function connectGoogle() { if (installed) openTerminal("drive-backup connect") }
   // First setup goes to the user's AI agent, which guides them through
   // Google's console; without a default agent the terminal shows the task.
-  function setUp() { if (installed) openTerminal("gdrive-tiger-backup agent") }
+  function setUp() { if (installed) openTerminal("drive-backup agent") }
 
   Timer {
     interval: root.refreshIntervalSec * 1000
