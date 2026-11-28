@@ -1,0 +1,97 @@
+# Drive Backup for Omarchy
+
+A small [Omarchy](https://omarchy.org) 4 shell plugin that shows the state of
+your Google Drive backup in the bar and gives you the common actions in a
+panel. It is a front end for the Linux edition of
+[gdrive-tiger-backup](https://github.com/AlexanderSmyslowski/gdrive-tiger-backup);
+it does no backing up of its own.
+
+## What it shows
+
+**Bar:** a cloud icon and the hours since the last successful backup, using
+the same rules as the tool's Waybar module:
+
+| State   | When                                   | Bar           |
+|---------|----------------------------------------|---------------|
+| success | last success less than 36 hours ago    | cloud-check, `3h` |
+| running | a backup is running                    | cloud-sync    |
+| failure | the last run failed                    | cloud-alert in the theme's urgent color |
+| stale   | last success 36 hours ago or more      | cloud-alert in the theme's urgent color |
+| never   | no successful backup yet               | cloud-outline |
+
+It checks `gdrive-tiger-backup status --json` every 60 seconds (configurable
+with the widget setting `refreshIntervalSec`), every 10 seconds while a
+backup runs, and right after you start an action. Left click opens the panel,
+right click refreshes.
+
+**Panel:** state, last run, last success, schedule, and every destination with
+its last success. Buttons:
+
+- **Back up now** runs `gdrive-tiger-backup run` in the background.
+- **Dry run** opens a terminal with `gdrive-tiger-backup check`.
+- **Show log** opens a terminal with `gdrive-tiger-backup log`.
+- **Connect Google** opens a terminal with `gdrive-tiger-backup connect`.
+- **Set up** (only before the first backup) opens a terminal with
+  `gdrive-tiger-backup setup`.
+
+The panel works with the keyboard as well: arrows or `j`/`k` move between the
+buttons, Return runs one, `r` refreshes, Esc closes.
+
+If the command is not installed, the panel shows the install commands instead.
+
+## Requirements
+
+- Omarchy 4 ("Quattro") with its Quickshell-based shell
+- the gdrive-tiger-backup Linux edition, installed and set up:
+
+  ```bash
+  git clone https://github.com/AlexanderSmyslowski/gdrive-tiger-backup.git
+  gdrive-tiger-backup/packaging/linux/install.sh
+  gdrive-tiger-backup setup
+  ```
+
+  The installer puts the command into `~/.local/bin`. See its
+  `docs/linux.md` for details.
+
+## Install
+
+```bash
+omarchy plugin add https://github.com/OWNER/omarchy-drive-backup.git --enable
+```
+
+Omarchy asks where in the bar the widget should go (default: right). Later:
+
+```bash
+omarchy plugin update drive-backup
+omarchy plugin remove drive-backup
+```
+
+## Optional: Omarchy menu entry
+
+Omarchy plugins cannot add menu rows themselves; the menu reads your own
+`~/.config/omarchy/extensions/omarchy-menu.jsonc`. Add these lines there to get
+a "Drive Backup" submenu:
+
+```jsonc
+"drive-backup": {"icon":"󰅠","label":"Drive Backup"},
+"drive-backup.panel": {"icon":"󰅠","label":"Show Status","action":"omarchy-shell drive-backup toggle"},
+"drive-backup.run": {"icon":"󰅧","label":"Back Up Now","action":"gdrive-tiger-backup run"},
+"drive-backup.log": {"icon":"󰦪","label":"Show Log","action":"omarchy-launch-floating-terminal-with-presentation gdrive-tiger-backup log"},
+```
+
+"Show Status" opens the panel under the bar widget, so the widget has to be on
+the bar.
+
+## What it does not do
+
+- It never reads your rclone configuration, Google tokens, or the Google
+  client JSON. It only runs `gdrive-tiger-backup` with fixed arguments
+  (`status --json`, `run`, `check`, `log`, `connect`, `setup`) and never
+  builds a command line from status data.
+- It does not install, update, or configure the backup tool.
+- It does not change the schedule or pause backups.
+- It sends nothing anywhere. Destination paths are shown in the panel only.
+
+Like every Omarchy plugin, it runs unsandboxed inside the `omarchy-shell`
+process with your user's rights. Read the code before enabling it; it is four
+small files (`manifest.json`, `Panel.qml`, `Service.qml`, `Model.js`).

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "drive-backup",
+  "name": "Drive Backup",
+  "version": "0.1.0",
+  "author": "Alexander Smyslowski",
+  "description": "Google Drive backup status in the Omarchy bar: last run, last success, destinations, and buttons to back up, dry-run, show the log, and connect Google. Needs the gdrive-tiger-backup Linux edition.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Drive Backup",
+    "description": "Google Drive backup state; click for details and actions.",
+    "category": "Files",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "refreshIntervalSec": 60
+    },
+    "schema": [
+      {
+        "key": "refreshIntervalSec",
+        "type": "integer",
+        "label": "Refresh interval (seconds)",
+        "min": 15,
+        "max": 3600,
+        "step": 5,
+        "defaultValue": 60
+      }
+    ]
+  }
+}
