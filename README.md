@@ -50,9 +50,9 @@ If the command is not installed, the panel shows the install commands instead.
 - the drive-backup Linux edition, installed and set up:
 
   ```bash
-  git clone https://github.com/AlexanderSmyslowski/gdrive-tiger-backup.git
-  git -C gdrive-tiger-backup checkout --detach affa6bc97bd9a935ecc07d93b44975a631c032eb
-  gdrive-tiger-backup/packaging/linux/install.sh
+  git clone https://github.com/AlexanderSmyslowski/gdrive-tiger-backup.git &&
+    git -C gdrive-tiger-backup checkout --detach affa6bc97bd9a935ecc07d93b44975a631c032eb &&
+    gdrive-tiger-backup/packaging/linux/install.sh
   drive-backup agent     # or by hand: drive-backup setup
   ```
 
