@@ -59,7 +59,7 @@ If the command is not installed, the panel shows the install commands instead.
 ## Install
 
 ```bash
-omarchy plugin add https://github.com/OWNER/omarchy-drive-backup.git --enable
+omarchy plugin add https://github.com/AlexanderSmyslowski/omarchy-drive-backup.git --enable
 ```
 
 If the cloud icon does not appear, run `omarchy-restart-shell`. On an Omarchy
@@ -91,7 +91,7 @@ the bar.
 
 - It never reads your rclone configuration, Google tokens, or the Google
   client JSON. It only runs `drive-backup` with fixed arguments
-  (`status --json`, `run`, `check`, `log`, `connect`, `setup`) and never
+  (`status --json`, `run`, `check`, `log`, `connect`, `agent`) and never
   builds a command line from status data.
 - It does not install, update, or configure the backup tool.
 - It does not change the schedule or pause backups.
@@ -100,3 +100,9 @@ the bar.
 Like every Omarchy plugin, it runs unsandboxed inside the `omarchy-shell`
 process with your user's rights. Read the code before enabling it; it is four
 small files (`manifest.json`, `Panel.qml`, `Service.qml`, `Model.js`).
+
+Tried on 2026-11-28 in an Omarchy 4 virtual machine (Arch Linux ARM): bar
+widget, panel, buttons, `omarchy-shell drive-backup …` and the Omarchy menu
+entry, with a real backup of a small Google Drive.
+
+MIT licensed, see [LICENSE](LICENSE).
