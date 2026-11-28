@@ -68,17 +68,15 @@ omarchy plugin remove drive-backup
 
 ## Optional: Omarchy menu entry
 
-Omarchy plugins cannot add menu rows themselves; the menu reads your own
-`~/.config/omarchy/extensions/omarchy-menu.jsonc`. Add these lines there to get
-a "Drive Backup" submenu:
+Omarchy plugins cannot add menu rows themselves; the menu reads only Omarchy's
+own file and your `~/.config/omarchy/extensions/omarchy-menu.jsonc`. Run once:
 
-```jsonc
-"drive-backup": {"icon":"󰅠","label":"Drive Backup"},
-"drive-backup.panel": {"icon":"󰅠","label":"Show Status","action":"omarchy-shell drive-backup toggle"},
-"drive-backup.run": {"icon":"󰅧","label":"Back Up Now","action":"gdrive-tiger-backup run"},
-"drive-backup.log": {"icon":"󰦪","label":"Show Log","action":"omarchy-launch-floating-terminal-with-presentation gdrive-tiger-backup log"},
+```bash
+gdrive-tiger-backup omarchy-menu
 ```
 
+It adds a "Drive Backup" submenu (Show Status, Back Up Now, Dry Run, Show Log)
+to your file, keeps everything else in it and never adds the rows twice.
 "Show Status" opens the panel under the bar widget, so the widget has to be on
 the bar.
 
