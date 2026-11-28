@@ -59,6 +59,13 @@ function parseStatus(raw) {
       trigger: text(run.trigger)
     } : null,
     lastSuccessAt: epoch(parsed.last_success_at),
+    progress: parsed.progress && typeof parsed.progress === "object" ? {
+      area: text(parsed.progress.area),
+      phase: text(parsed.progress.phase),
+      percent: typeof parsed.progress.percent === "number" && parsed.progress.percent >= 0
+        ? Math.min(100, Math.round(parsed.progress.percent)) : null,
+      detail: text(parsed.progress.detail)
+    } : null,
     schedule: text(parsed.schedule),
     paused: parsed.paused === true,
     destinations: dests.filter(function(d) { return d && typeof d === "object" }).map(function(d) {
@@ -98,8 +105,11 @@ function icon(state, installed) {
   return ICONS[state] || ICONS.unknown
 }
 
-// Short bar label: hours since the last success, as in the Waybar module.
+// Short bar label: the percent while a backup runs, otherwise the hours since
+// the last success, as in the Waybar module.
 function barLabel(doc, nowSec) {
+  if (doc && doc.status === "running" && doc.progress && doc.progress.percent !== null)
+    return doc.progress.percent + "%"
   var hours = doc ? hoursSince(doc.lastSuccessAt, nowSec) : null
   return hours === null ? "" : hours + "h"
 }
@@ -131,7 +141,9 @@ function timeWithAgo(t, nowSec) {
 
 function headline(state, doc, nowSec) {
   switch (state) {
-  case "running": return "Backing up…"
+  case "running":
+    return doc && doc.progress && doc.progress.percent !== null
+      ? "Backing up · " + doc.progress.percent + " %" : "Backing up…"
   case "failure": return "Last backup failed"
   case "never": return "No successful backup yet"
   case "stale": return "Last success " + ago(doc.lastSuccessAt, nowSec)
@@ -146,6 +158,25 @@ function lastRunText(doc, nowSec) {
   var when = t === null ? "" : formatTime(t)
   var what = doc.lastRun.status || "unknown"
   return when === "" ? what : when + " · " + what
+}
+
+// "Shared Drive · step 3/3 · 37 %" while a backup runs, "" otherwise.
+function progressText(doc) {
+  if (!doc || doc.status !== "running" || !doc.progress) return ""
+  var p = doc.progress, parts = []
+  if (p.area) parts.push(p.area)
+  if (p.phase) parts.push("step " + p.phase)
+  if (p.percent !== null) parts.push(p.percent + " %")
+  return parts.join(" · ")
+}
+
+function progressDetail(doc) {
+  return doc && doc.status === "running" && doc.progress ? doc.progress.detail : ""
+}
+
+function progressFraction(doc) {
+  return doc && doc.status === "running" && doc.progress && doc.progress.percent !== null
+    ? doc.progress.percent / 100 : -1
 }
 
 function scheduleText(doc) {
@@ -179,6 +210,7 @@ if (typeof module !== "undefined") {
     parseStatus: parseStatus,
     classify: classify,
     barLabel: barLabel,
+    progressText: progressText,
     headline: headline,
     hoursSince: hoursSince
   }

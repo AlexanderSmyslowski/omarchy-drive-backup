@@ -213,6 +213,28 @@ Panel {
             spacing: Style.spacing.labelGap
 
             InfoPair { label: "State"; value: root.backupState }
+            InfoPair {
+              visible: Model.progressText(backup.doc) !== ""
+              label: "Progress"; value: Model.progressText(backup.doc)
+            }
+            InfoPair {
+              visible: Model.progressDetail(backup.doc) !== ""
+              label: "Copied"; value: Model.progressDetail(backup.doc)
+            }
+            // Theme colours only: a faint track and a solid fill.
+            Rectangle {
+              visible: Model.progressFraction(backup.doc) >= 0
+              width: parent.width
+              height: Style.space(4)
+              radius: height / 2
+              color: Qt.alpha(root.foreground, 0.15)
+              Rectangle {
+                width: parent.width * Math.max(0, Model.progressFraction(backup.doc))
+                height: parent.height
+                radius: parent.radius
+                color: root.foreground
+              }
+            }
             InfoPair { label: "Last run"; value: Model.lastRunText(backup.doc, backup.nowSec) }
             InfoPair { label: "Last success"; value: backup.doc ? Model.timeWithAgo(backup.doc.lastSuccessAt, backup.nowSec) : "–" }
             InfoPair { label: "Schedule"; value: Model.scheduleText(backup.doc) }
