@@ -8,9 +8,9 @@ var PRODUCT_NAME = "Drive Backup"
 // The only program this plugin ever runs, always with fixed arguments.
 var COMMAND = "drive-backup"
 
-var INSTALL_HINT = "git clone https://github.com/AlexanderSmyslowski/gdrive-tiger-backup.git\n"
-  + "git -C gdrive-tiger-backup checkout --detach affa6bc97bd9a935ecc07d93b44975a631c032eb\n"
-  + "gdrive-tiger-backup/packaging/linux/install.sh\n"
+var INSTALL_HINT = "git clone https://github.com/AlexanderSmyslowski/gdrive-tiger-backup.git &&\n"
+  + "  git -C gdrive-tiger-backup checkout --detach affa6bc97bd9a935ecc07d93b44975a631c032eb &&\n"
+  + "  gdrive-tiger-backup/packaging/linux/install.sh\n"
   + "drive-backup agent"
 
 // Same threshold as the tool's own Waybar module.
