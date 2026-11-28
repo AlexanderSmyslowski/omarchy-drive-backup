@@ -78,7 +78,9 @@ Item {
   function dryRun() { if (installed) openTerminal("gdrive-tiger-backup check") }
   function showLog() { if (installed) openTerminal("gdrive-tiger-backup log") }
   function connectGoogle() { if (installed) openTerminal("gdrive-tiger-backup connect") }
-  function setUp() { if (installed) openTerminal("gdrive-tiger-backup setup") }
+  // First setup goes to the user's AI agent, which guides them through
+  // Google's console; without a default agent the terminal shows the task.
+  function setUp() { if (installed) openTerminal("gdrive-tiger-backup agent") }
 
   Timer {
     interval: root.refreshIntervalSec * 1000

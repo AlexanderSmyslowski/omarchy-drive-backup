@@ -31,8 +31,11 @@ its last success. Buttons:
 - **Dry run** opens a terminal with `gdrive-tiger-backup check`.
 - **Show log** opens a terminal with `gdrive-tiger-backup log`.
 - **Connect Google** opens a terminal with `gdrive-tiger-backup connect`.
-- **Set up** (only before the first backup) opens a terminal with
-  `gdrive-tiger-backup setup`.
+- **Set up with my agent** (only before the first backup) runs
+  `gdrive-tiger-backup agent`: your default Omarchy agent walks you through
+  Google's console one page at a time and does the rest (connect, choose the
+  disk, dry run). Without a default agent the terminal shows the task to give
+  any agent; `gdrive-tiger-backup setup` is the manual way.
 
 The panel works with the keyboard as well: arrows or `j`/`k` move between the
 buttons, Return runs one, `r` refreshes, Esc closes.
@@ -58,6 +61,10 @@ If the command is not installed, the panel shows the install commands instead.
 ```bash
 omarchy plugin add https://github.com/OWNER/omarchy-drive-backup.git --enable
 ```
+
+If the cloud icon does not appear, run `omarchy-restart-shell`. On an Omarchy
+4.0 alpha image the shell's live reload after `plugin add` also failed for
+built-in plugins; a restart loaded everything.
 
 Omarchy asks where in the bar the widget should go (default: right). Later:
 
