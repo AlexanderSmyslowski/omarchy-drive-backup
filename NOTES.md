@@ -1,0 +1,87 @@
+# Notes: what is verified and what is guessed
+
+Built against a shallow clone of `github.com/omacom/omarchy`, branch `quattro`
+(November 2026). Paths below are relative to that repo. Quickshell could not
+be run while writing this, and no `qmllint` was available, so the QML has only
+been read, not loaded.
+
+## Checked
+
+- `omarchy-plugin-validate .` (the repo's own validator, run under bash with
+  jq) passes. `manifest.json` is valid JSON, and `node --check Model.js`
+  passes.
+
+## Verified from source
+
+- **Manifest keys and layout**: copied from `shell/plugins/panels/dropbox/manifest.json`
+  and `panels/tailscale/manifest.json` (`kinds: ["bar-widget"]`,
+  `entryPoints.barWidget`, `barWidget.defaults` and `schema` for
+  `refreshIntervalSec`, `defaultSection`). Ids starting with `omarchy.` are
+  refused by `bin/omarchy-plugin-validate`.
+- **Install and enable**: `bin/omarchy-plugin-add` clones into
+  `~/.config/omarchy/plugins/<id>/`; a third-party plugin is enabled when its id
+  appears in `~/.config/omarchy/shell.json` (`docs/omarchy-shell.md`,
+  `manual/32-shell-plugins.md`).
+- **One entry point for widget and panel**: Dropbox, Tailscale and Power use
+  `Panel` (from `qs.Ui`) with a `BarIconButton` and a `KeyboardPanel` in one
+  file, plus a `Service.qml` helper item and a `Model.js`. This plugin follows
+  `panels/dropbox/` closely (`Panel.qml`, `Service.qml`, `Model.js`).
+- **Theme colors**: `bar.foreground`, `bar.urgent`, `bar.fontFamily` with
+  `Commons.Color.*` fallbacks, as in `panels/dropbox/Panel.qml`; these fields
+  exist on the third-party bar facade `shell/Ui/PluginBarApi.qml`. The red
+  state uses `BarIconButton.active`, which paints in `bar.urgent`
+  (`shell/Ui/WidgetButton.qml`, used that way in `bar/widgets/Microphone.qml`).
+  The `qs.Commons as Commons` import rule is from `docs/omarchy-shell.md`.
+- **Icon plus label in the bar**: `BarIconButton.labelText` with a wider
+  `slotSize`, as in `panels/power/Panel.qml`.
+- **Running commands**: `Process` with `StdioCollector` for output
+  (`panels/dropbox/Service.qml`); `Util.execArgv` for detached argv launches
+  (`shell/Commons/Util.qml`).
+- **Terminals**: `omarchy-launch-floating-terminal-with-presentation "<command>"`
+  through `Util.execArgv`, as in `plugins/agents/Panel.qml`; the same launcher
+  is used by `bar/widgets/SystemUpdate.qml`.
+- **IPC**: a `ShellIpc` target of the plugin's own id answers
+  `omarchy-shell drive-backup toggle|refresh|status`, as Dropbox does with
+  `manageIpc: false`.
+- **Menu**: there is no manifest key for adding menu rows. The menu reads only
+  `default/omarchy/omarchy-menu.jsonc` and the user's
+  `~/.config/omarchy/extensions/omarchy-menu.jsonc` (`plugins/menu/Menu.qml`,
+  `manual/31-dotfiles.md`). The README therefore gives a snippet for the user
+  to paste; the plugin does not edit that file.
+- **PATH**: the session PATH includes `~/.local/bin` (`default/bash/env-bootstrap`).
+- **Backup tool**: `status --json` fields and the Waybar rules (36 h stale;
+  running, failure, never, stale, success) are from
+  `bin/backup-google-drive.sh` (`status_document`, `print_status`) and
+  `packaging/linux/gdrive-tiger-backup` in the Linux-edition worktree.
+
+## Guessed or open
+
+- **Third-party imports of `qs.Commons` and `qs.Ui`**: the docs tell
+  third-party plugins to import `qs.Commons`, and `omarchy plugin clone` copies
+  built-ins that import `qs.Ui` into `~/.config/omarchy/plugins/` without
+  rewriting imports, so it should work. Not seen working.
+- **Panel under a third-party bar facade**: `KeyboardPanel` uses popout
+  methods that `PluginBarApi` forwards. Expected to behave like a cloned
+  built-in; not seen.
+- **Exit code 127 for "not installed"**: the status call runs the constant
+  script `command -v gdrive-tiger-backup || exit 127; exec gdrive-tiger-backup "$@"`
+  in `bash -lc`, with `status --json` as positional arguments. If the command
+  exists but its engine is missing, the tool exits 1 with a message; the panel
+  shows that message as an error, not the install hint.
+- **Terminal strings**: the floating-terminal launcher runs its argument
+  through `bash -c`. The strings passed are constants
+  (`gdrive-tiger-backup check|log|connect|setup`), never data, so this is the
+  same exposure as the built-ins that call it.
+- **Glyphs**: Nerd Font Material Design code points (cloud-check U+F0160,
+  cloud-sync U+F063F, cloud-alert U+F09E0, cloud-outline U+F0163,
+  cloud-off-outline U+F0164) are from memory; a wrong one only looks wrong.
+- **One poll per bar**: each monitor's bar builds its own widget, so with two
+  monitors the status is read twice per interval (the same happens with
+  Dropbox). Cheap, since `status --json` only reads two small state files.
+- **Texts are English only**: third-party plugins cannot add keys to Omarchy's
+  translation catalog, so the strings live in the QML and in `Model.js`.
+- **Plugin id**: `drive-backup` passes validation. Built-in docs use dotted ids
+  for third-party plugins (`acme.weather`); a dotted id may be preferable once
+  the name is final.
+- **Product name**: "Drive Backup" sits in `manifest.json` (`name`,
+  `barWidget.displayName`) and `Model.js` (`PRODUCT_NAME`), plus the README.
