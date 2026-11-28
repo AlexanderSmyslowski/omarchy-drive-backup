@@ -1,9 +1,18 @@
 # Notes: what is verified and what is guessed
 
 Built against a shallow clone of `github.com/omacom/omarchy`, branch `quattro`
-(November 2026). Paths below are relative to that repo. Quickshell could not
-be run while writing this, and no `qmllint` was available, so the QML has only
-been read, not loaded.
+(November 2026). Paths below are relative to that repo.
+
+## Tried in Omarchy (2026-11-28)
+
+In an Omarchy 4.0 alpha virtual machine (Arch Linux ARM, UTM): the widget
+loads from `~/.config/omarchy/plugins/` with its `qs.Commons`/`qs.Ui` imports,
+the panel opens under the third-party bar facade, theme colors apply, the
+buttons run their commands, `omarchy-shell drive-backup toggle|refresh|status`
+answers, the "never" and "success" states show, and the Omarchy menu rows
+added by `drive-backup omarchy-menu` work. After `omarchy plugin add` the
+shell's live reload failed on that alpha image (built-in plugins too, with
+"ShellIpc is not a type"); `omarchy-restart-shell` loaded everything.
 
 ## Checked
 
@@ -56,13 +65,6 @@ been read, not loaded.
 
 ## Guessed or open
 
-- **Third-party imports of `qs.Commons` and `qs.Ui`**: the docs tell
-  third-party plugins to import `qs.Commons`, and `omarchy plugin clone` copies
-  built-ins that import `qs.Ui` into `~/.config/omarchy/plugins/` without
-  rewriting imports, so it should work. Not seen working.
-- **Panel under a third-party bar facade**: `KeyboardPanel` uses popout
-  methods that `PluginBarApi` forwards. Expected to behave like a cloned
-  built-in; not seen.
 - **Exit code 127 for "not installed"**: the status call runs the constant
   script `command -v drive-backup || exit 127; exec drive-backup "$@"`
   in `bash -lc`, with `status --json` as positional arguments. If the command
@@ -70,7 +72,7 @@ been read, not loaded.
   shows that message as an error, not the install hint.
 - **Terminal strings**: the floating-terminal launcher runs its argument
   through `bash -c`. The strings passed are constants
-  (`drive-backup check|log|connect|setup`), never data, so this is the
+  (`drive-backup check|log|connect`), never data, so this is the
   same exposure as the built-ins that call it.
 - **Glyphs**: Nerd Font Material Design code points (cloud-check U+F0160,
   cloud-sync U+F063F, cloud-alert U+F09E0, cloud-outline U+F0163,
