@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.alexandersmyslowski.drive-backup",
   "name": "Drive Backup",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "Alexander Smyslowski",
   "license": "MIT",
   "description": "Google Drive backup status in the Omarchy bar: last run, last success, destinations, and buttons to back up, dry-run, show the log, and connect Google. Needs the drive-backup Linux edition.",
