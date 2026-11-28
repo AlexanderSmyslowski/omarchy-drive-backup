@@ -6,6 +6,8 @@ panel. It is a front end for the Linux edition of
 [drive-backup](https://github.com/AlexanderSmyslowski/gdrive-tiger-backup);
 it does no backing up of its own.
 
+![Drive Backup panel in the Omarchy bar](preview.png)
+
 ## What it shows
 
 **Bar:** a cloud icon and the hours since the last successful backup, using
