@@ -32,7 +32,7 @@ Panel {
     { key: "check", label: "Dry run", icon: "󰈈", when: true, enabled: true },
     { key: "log", label: "Show log", icon: "󰦪", when: true, enabled: true },
     { key: "connect", label: "Connect Google", icon: "󰌋", when: true, enabled: backupState !== "running" },
-    { key: "setup", label: "Set up", icon: "󰒓", when: backupState === "never", enabled: backupState !== "running" }
+    { key: "setup", label: "Set up with my agent", icon: "󰒓", when: backupState === "never", enabled: backupState !== "running" }
   ].filter(function(a) { return a.when })
 
   function runAction(key) {
