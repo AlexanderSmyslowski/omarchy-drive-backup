@@ -6,11 +6,11 @@
 var PRODUCT_NAME = "Drive Backup"
 
 // The only program this plugin ever runs, always with fixed arguments.
-var COMMAND = "gdrive-tiger-backup"
+var COMMAND = "drive-backup"
 
 var INSTALL_HINT = "git clone https://github.com/AlexanderSmyslowski/gdrive-tiger-backup.git\n"
   + "gdrive-tiger-backup/packaging/linux/install.sh\n"
-  + "gdrive-tiger-backup setup"
+  + "drive-backup agent"
 
 // Same threshold as the tool's own Waybar module.
 var STALE_HOURS = 36
@@ -35,7 +35,7 @@ function text(value) {
   return value === undefined || value === null ? "" : String(value)
 }
 
-// `gdrive-tiger-backup status --json` → a normalized document, or ok:false.
+// `drive-backup status --json` → a normalized document, or ok:false.
 function parseStatus(raw) {
   var parsed
   try {

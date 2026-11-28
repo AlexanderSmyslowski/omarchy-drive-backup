@@ -47,12 +47,12 @@ been read, not loaded.
   `default/omarchy/omarchy-menu.jsonc` and the user's
   `~/.config/omarchy/extensions/omarchy-menu.jsonc` (`plugins/menu/Menu.qml`,
   `manual/31-dotfiles.md`). The plugin does not edit that file; the README points
-  to `gdrive-tiger-backup omarchy-menu`, which adds the rows once on request.
+  to `drive-backup omarchy-menu`, which adds the rows once on request.
 - **PATH**: the session PATH includes `~/.local/bin` (`default/bash/env-bootstrap`).
 - **Backup tool**: `status --json` fields and the Waybar rules (36 h stale;
   running, failure, never, stale, success) are from
   `bin/backup-google-drive.sh` (`status_document`, `print_status`) and
-  `packaging/linux/gdrive-tiger-backup` in the Linux-edition worktree.
+  `packaging/linux/drive-backup` in the Linux-edition worktree.
 
 ## Guessed or open
 
@@ -64,13 +64,13 @@ been read, not loaded.
   methods that `PluginBarApi` forwards. Expected to behave like a cloned
   built-in; not seen.
 - **Exit code 127 for "not installed"**: the status call runs the constant
-  script `command -v gdrive-tiger-backup || exit 127; exec gdrive-tiger-backup "$@"`
+  script `command -v drive-backup || exit 127; exec drive-backup "$@"`
   in `bash -lc`, with `status --json` as positional arguments. If the command
   exists but its engine is missing, the tool exits 1 with a message; the panel
   shows that message as an error, not the install hint.
 - **Terminal strings**: the floating-terminal launcher runs its argument
   through `bash -c`. The strings passed are constants
-  (`gdrive-tiger-backup check|log|connect|setup`), never data, so this is the
+  (`drive-backup check|log|connect|setup`), never data, so this is the
   same exposure as the built-ins that call it.
 - **Glyphs**: Nerd Font Material Design code points (cloud-check U+F0160,
   cloud-sync U+F063F, cloud-alert U+F09E0, cloud-outline U+F0163,
