@@ -46,8 +46,8 @@ been read, not loaded.
 - **Menu**: there is no manifest key for adding menu rows. The menu reads only
   `default/omarchy/omarchy-menu.jsonc` and the user's
   `~/.config/omarchy/extensions/omarchy-menu.jsonc` (`plugins/menu/Menu.qml`,
-  `manual/31-dotfiles.md`). The README therefore gives a snippet for the user
-  to paste; the plugin does not edit that file.
+  `manual/31-dotfiles.md`). The plugin does not edit that file; the README points
+  to `gdrive-tiger-backup omarchy-menu`, which adds the rows once on request.
 - **PATH**: the session PATH includes `~/.local/bin` (`default/bash/env-bootstrap`).
 - **Backup tool**: `status --json` fields and the Waybar rules (36 h stale;
   running, failure, never, stale, success) are from
