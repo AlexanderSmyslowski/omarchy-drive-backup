@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "drive-backup",
+  "id": "io.github.alexandersmyslowski.drive-backup",
   "name": "Drive Backup",
   "version": "0.1.0",
   "author": "Alexander Smyslowski",

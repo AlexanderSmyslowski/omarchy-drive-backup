@@ -69,8 +69,8 @@ built-in plugins; a restart loaded everything.
 Omarchy asks where in the bar the widget should go (default: right). Later:
 
 ```bash
-omarchy plugin update drive-backup
-omarchy plugin remove drive-backup
+omarchy plugin update io.github.alexandersmyslowski.drive-backup
+omarchy plugin remove io.github.alexandersmyslowski.drive-backup
 ```
 
 ## Optional: Omarchy menu entry
@@ -102,7 +102,7 @@ process with your user's rights. Read the code before enabling it; it is four
 small files (`manifest.json`, `Panel.qml`, `Service.qml`, `Model.js`).
 
 Tried on 2026-11-28 in an Omarchy 4 virtual machine (Arch Linux ARM): bar
-widget, panel, buttons, `omarchy-shell drive-backup …` and the Omarchy menu
+widget, panel, buttons, `omarchy-shell io.github.alexandersmyslowski.drive-backup …` and the Omarchy menu
 entry, with a real backup of a small Google Drive.
 
 MIT licensed, see [LICENSE](LICENSE).
