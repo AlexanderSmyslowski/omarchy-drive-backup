@@ -79,8 +79,13 @@ Item {
   function showLog() { if (installed) openTerminal("drive-backup log") }
   function connectGoogle() { if (installed) openTerminal("drive-backup connect") }
   // First setup goes to the user's AI agent, which guides them through
-  // Google's console; without a default agent the terminal shows the task.
-  function setUp() { if (installed) openTerminal("drive-backup agent") }
+  // Google's console. It opens a window of its own, or Omarchy's agents
+  // panel when no default agent is chosen yet, so no terminal here.
+  function setUp() {
+    if (!installed) return
+    Util.execArgv(["drive-backup", "agent"])
+    kick()
+  }
 
   Timer {
     interval: root.refreshIntervalSec * 1000
