@@ -10,7 +10,7 @@ import "Model.js" as Model
 Panel {
   id: root
   moduleName: "drive-backup"
-  ipcTarget: "drive-backup"
+  ipcTarget: "io.github.alexandersmyslowski.drive-backup"
   manageIpc: false
 
   property bool cursorActive: false

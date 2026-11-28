@@ -8,7 +8,7 @@ Built against a shallow clone of `github.com/omacom/omarchy`, branch `quattro`
 In an Omarchy 4.0 alpha virtual machine (Arch Linux ARM, UTM): the widget
 loads from `~/.config/omarchy/plugins/` with its `qs.Commons`/`qs.Ui` imports,
 the panel opens under the third-party bar facade, theme colors apply, the
-buttons run their commands, `omarchy-shell drive-backup toggle|refresh|status`
+buttons run their commands, `omarchy-shell io.github.alexandersmyslowski.drive-backup toggle|refresh|status`
 answers, the "never" and "success" states show, and the Omarchy menu rows
 added by `drive-backup omarchy-menu` work. After `omarchy plugin add` the
 shell's live reload failed on that alpha image (built-in plugins too, with
@@ -50,7 +50,7 @@ shell's live reload failed on that alpha image (built-in plugins too, with
   through `Util.execArgv`, as in `plugins/agents/Panel.qml`; the same launcher
   is used by `bar/widgets/SystemUpdate.qml`.
 - **IPC**: a `ShellIpc` target of the plugin's own id answers
-  `omarchy-shell drive-backup toggle|refresh|status`, as Dropbox does with
+  `omarchy-shell io.github.alexandersmyslowski.drive-backup toggle|refresh|status`, as Dropbox does with
   `manageIpc: false`.
 - **Menu**: there is no manifest key for adding menu rows. The menu reads only
   `default/omarchy/omarchy-menu.jsonc` and the user's
@@ -82,8 +82,7 @@ shell's live reload failed on that alpha image (built-in plugins too, with
   Dropbox). Cheap, since `status --json` only reads two small state files.
 - **Texts are English only**: third-party plugins cannot add keys to Omarchy's
   translation catalog, so the strings live in the QML and in `Model.js`.
-- **Plugin id**: `drive-backup` passes validation. Built-in docs use dotted ids
-  for third-party plugins (`acme.weather`); a dotted id may be preferable once
-  the name is final.
+- **Plugin id**: `io.github.alexandersmyslowski.drive-backup`, the namespaced form the Omarchy plugin
+  marketplace asks for (it was `drive-backup` before the first listing).
 - **Product name**: "Drive Backup" sits in `manifest.json` (`name`,
   `barWidget.displayName`) and `Model.js` (`PRODUCT_NAME`), plus the README.
