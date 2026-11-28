@@ -51,11 +51,13 @@ If the command is not installed, the panel shows the install commands instead.
 
   ```bash
   git clone https://github.com/AlexanderSmyslowski/gdrive-tiger-backup.git
+  git -C gdrive-tiger-backup checkout --detach affa6bc97bd9a935ecc07d93b44975a631c032eb
   gdrive-tiger-backup/packaging/linux/install.sh
   drive-backup agent     # or by hand: drive-backup setup
   ```
 
-  The installer puts the command into `~/.local/bin`. See its
+  The checkout pins the exact commit this plugin version was tested with, so
+  you run reviewed code. The installer puts the command into `~/.local/bin`. See its
   `docs/linux.md` for details.
 
 ## Install
