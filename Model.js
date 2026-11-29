@@ -21,6 +21,8 @@ var ICONS = {
   success: String.fromCodePoint(0xF0160),   // cloud-check
   running: String.fromCodePoint(0xF063F),   // cloud-sync
   failure: String.fromCodePoint(0xF09E0),   // cloud-alert
+  cancelled: String.fromCodePoint(0xF09E0),
+  interrupted: String.fromCodePoint(0xF09E0),
   stale: String.fromCodePoint(0xF09E0),     // cloud-alert
   never: String.fromCodePoint(0xF0163),     // cloud-outline
   missing: String.fromCodePoint(0xF0164),   // cloud-off-outline
@@ -85,19 +87,21 @@ function hoursSince(t, nowSec) {
   return t === null || t === undefined ? null : Math.max(0, Math.floor((nowSec - t) / 3600))
 }
 
-// Mirrors the Waybar module: running, failure, never, stale (36 h), success.
+// A recent successful copy does not change the outcome of the latest run.
 function classify(doc, nowSec) {
   if (!doc) return "unknown"
   var hours = hoursSince(doc.lastSuccessAt, nowSec)
   if (doc.status === "running") return "running"
-  if (doc.status === "failure") return "failure"
+  if (doc.status === "failure" || doc.status === "cancelled" || doc.status === "interrupted")
+    return doc.status
   if (doc.lastSuccessAt === null) return "never"
   if (hours >= STALE_HOURS) return "stale"
   return "success"
 }
 
 function isAlert(state) {
-  return state === "failure" || state === "stale"
+  return state === "failure" || state === "cancelled" ||
+    state === "interrupted" || state === "stale"
 }
 
 function icon(state, installed) {
@@ -145,6 +149,8 @@ function headline(state, doc, nowSec) {
     return doc && doc.progress && doc.progress.percent !== null
       ? "Backing up · " + doc.progress.percent + " %" : "Backing up…"
   case "failure": return "Last backup failed"
+  case "cancelled": return "Last backup was cancelled"
+  case "interrupted": return "Last backup was interrupted"
   case "never": return "No successful backup yet"
   case "stale": return "Last success " + ago(doc.lastSuccessAt, nowSec)
   case "success": return "Backed up " + ago(doc.lastSuccessAt, nowSec)
@@ -209,6 +215,8 @@ if (typeof module !== "undefined") {
   module.exports = {
     parseStatus: parseStatus,
     classify: classify,
+    isAlert: isAlert,
+    icon: icon,
     barLabel: barLabel,
     progressText: progressText,
     headline: headline,
