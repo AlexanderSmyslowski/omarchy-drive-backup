@@ -67,6 +67,8 @@ function parseStatus(raw) {
       detail: text(parsed.progress.detail)
     } : null,
     schedule: text(parsed.schedule),
+    scheduleCanChange: parsed.schedule_can_change === true,
+    scheduleKnown: typeof parsed.schedule_can_change === "boolean",
     paused: parsed.paused === true,
     destinations: dests.filter(function(d) { return d && typeof d === "object" }).map(function(d) {
       return {
@@ -181,8 +183,11 @@ function progressFraction(doc) {
 
 function scheduleText(doc) {
   if (!doc) return "–"
-  var s = doc.schedule || "–"
-  return doc.paused ? s + " (paused)" : s
+  if (!doc.scheduleKnown) return "Update Drive Backup to view the schedule"
+  var labels = { hourly: "Every hour", daily: "Daily from 20:00", manual: "Manual only", off: "Automatic backups off" }
+  var label = labels[doc.schedule]
+  if (!label) return "Timer unavailable"
+  return doc.paused && doc.schedule !== "manual" ? label + " (paused)" : label
 }
 
 function destinationTitle(d) {
@@ -211,6 +216,7 @@ if (typeof module !== "undefined") {
     classify: classify,
     barLabel: barLabel,
     progressText: progressText,
+    scheduleText: scheduleText,
     headline: headline,
     hoursSince: hoursSince
   }

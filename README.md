@@ -29,6 +29,9 @@ right click refreshes.
 **Panel:** state, last run, last success, schedule, and every destination with
 its last success. Buttons:
 
+- **Change schedule** switches between every hour, daily from 20:00 with
+  catch-up, and manual only. The panel shows the effective Linux timer setting.
+  This control appears when the installed Drive Backup command supports it.
 - **Back up now** runs `drive-backup run` in the background.
 - **Dry run** opens a terminal with `drive-backup check`.
 - **Show log** opens a terminal with `drive-backup log`.
@@ -98,7 +101,7 @@ the bar.
   (`status --json`, `run`, `check`, `log`, `connect`, `agent`) and never
   builds a command line from status data.
 - It does not install, update, or configure the backup tool.
-- It does not change the schedule or pause backups.
+- Pausing and resuming a backup in progress are not available from this panel.
 - It sends nothing anywhere. Destination paths are shown in the panel only.
 
 Like every Omarchy plugin, it runs unsandboxed inside the `omarchy-shell`

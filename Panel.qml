@@ -15,6 +15,7 @@ Panel {
 
   property bool cursorActive: false
   property int actionIndex: 0
+  property bool scheduleOpen: false
 
   readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
@@ -26,8 +27,18 @@ Panel {
   readonly property string barLabel: backup.installed && !vertical ? Model.barLabel(backup.doc, backup.nowSec) : ""
   readonly property bool vertical: bar ? bar.vertical : false
 
+  readonly property bool scheduleEditable: backup.canChangeSchedule && !backup.savingSchedule && backupState !== "running"
+
+  function scheduleMark(mode) {
+    return backup.doc && backup.doc.schedule === mode ? "✓" : "○"
+  }
+
   // Actions in panel order; `when` hides one, `enabled` dims it.
   readonly property var actions: [
+    { key: "schedule", label: backup.savingSchedule ? "Saving schedule…" : "Change schedule", icon: "󰃭", when: backup.canChangeSchedule, enabled: scheduleEditable },
+    { key: "schedule-hourly", label: "Every hour", icon: scheduleMark("hourly"), when: scheduleOpen && backup.canChangeSchedule, enabled: scheduleEditable },
+    { key: "schedule-daily", label: "Daily from 20:00", icon: scheduleMark("daily"), when: scheduleOpen && backup.canChangeSchedule, enabled: scheduleEditable },
+    { key: "schedule-manual", label: "Manual only", icon: scheduleMark("manual"), when: scheduleOpen && backup.canChangeSchedule, enabled: scheduleEditable },
     { key: "run", label: "Back up now", icon: "󰅧", when: true, enabled: backupState !== "running" },
     { key: "check", label: "Dry run", icon: "󰈈", when: true, enabled: true },
     { key: "log", label: "Show log", icon: "󰦪", when: true, enabled: true },
@@ -36,6 +47,14 @@ Panel {
   ].filter(function(a) { return a.when })
 
   function runAction(key) {
+    if (key === "schedule") {
+      scheduleOpen = !scheduleOpen
+      return
+    }
+    if (key.indexOf("schedule-") === 0) {
+      backup.setSchedule(key.slice("schedule-".length))
+      return
+    }
     if (key === "run") backup.backUpNow()
     else if (key === "check") backup.dryRun()
     else if (key === "log") backup.showLog()
@@ -62,6 +81,7 @@ Panel {
   onOpenedChanged: if (opened) {
     cursorActive = false
     actionIndex = 0
+    scheduleOpen = false
     backup.refresh()
     Qt.callLater(function() { if (panel.loadedContent) panel.loadedContent.forceActiveFocus() })
   }
@@ -70,6 +90,7 @@ Panel {
   Service {
     id: backup
     settings: root.settings
+    onScheduleSaved: root.scheduleOpen = false
   }
 
   ShellIpc {
@@ -196,10 +217,10 @@ Panel {
           }
 
           Text {
-            visible: backup.lastError !== ""
+            visible: backup.scheduleError !== "" || backup.lastError !== ""
             width: parent.width
             textFormat: Text.PlainText
-            text: backup.lastError
+            text: backup.scheduleError || backup.lastError
             color: root.urgent
             font.family: root.fontFamily
             font.pixelSize: Style.font.bodySmall

@@ -16,18 +16,22 @@ Item {
   property bool loaded: false
   property var doc: null
   property string lastError: ""
+  property string scheduleError: ""
+  signal scheduleSaved()
   property real nowSec: Date.now() / 1000
 
   readonly property string backupState: loaded ? Model.classify(doc, nowSec) : "unknown"
   readonly property bool busy: statusProcess.running
+  readonly property bool savingSchedule: scheduleProcess.running
+  readonly property bool canChangeSchedule: installed && doc !== null && doc.scheduleCanChange
   readonly property int refreshIntervalSec: intSetting("refreshIntervalSec", 60, 15, 3600)
 
   // A login shell finds ~/.local/bin, where the installer puts the command,
   // the same reason Util.execArgv uses `bash -l`. The script is constant;
   // arguments stay positional, and 127 means "not installed".
-  readonly property var statusCommand: ["bash", "-lc",
-    'command -v drive-backup >/dev/null 2>&1 || exit 127; exec drive-backup "$@"',
-    "bash", "status", "--json"]
+  readonly property var commandPrefix: ["bash", "-lc",
+    'command -v drive-backup >/dev/null 2>&1 || exit 127; exec drive-backup "$@"', "bash"]
+  readonly property var statusCommand: commandPrefix.concat(["status", "--json"])
 
   property bool _refreshPending: false
 
@@ -75,6 +79,14 @@ Item {
     kick()
   }
 
+  function setSchedule(mode) {
+    if (!canChangeSchedule || savingSchedule || backupState === "running") return
+    if (mode !== "manual" && mode !== "hourly" && mode !== "daily") return
+    scheduleError = ""
+    scheduleProcess.command = commandPrefix.concat(["schedule", mode])
+    scheduleProcess.running = true
+  }
+
   function dryRun() { if (installed) openTerminal("drive-backup check") }
   function showLog() { if (installed) openTerminal("drive-backup log") }
   function connectGoogle() { if (installed) openTerminal("drive-backup connect") }
@@ -114,6 +126,21 @@ Item {
       ticks += 1
       root.refresh()
       if (ticks >= 3) stop()
+    }
+  }
+
+  Process {
+    id: scheduleProcess
+    running: false
+    stdout: StdioCollector { id: scheduleStdout; waitForEnd: true }
+    stderr: StdioCollector { id: scheduleStderr; waitForEnd: true }
+    onExited: function(exitCode) {
+      if (exitCode === 0) {
+        root.scheduleSaved()
+      } else {
+        root.scheduleError = root.elide(scheduleStderr.text || scheduleStdout.text || "Could not change the schedule.")
+      }
+      root.refresh()
     }
   }
 
