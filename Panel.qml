@@ -18,11 +18,12 @@ Panel {
 
   readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
-  readonly property color dim: Qt.darker(foreground, 1.55)
+  readonly property color dim: Qt.alpha(foreground, 0.65)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
   readonly property string backupState: backup.backupState
-  readonly property bool alert: backup.installed && Model.isAlert(backupState)
+  readonly property bool hasStatusError: backup.installed && backup.lastError !== ""
+  readonly property bool alert: backup.installed && (Model.isAlert(backupState) || hasStatusError)
   readonly property string barLabel: backup.installed && !vertical ? Model.barLabel(backup.doc, backup.nowSec) : ""
   readonly property bool vertical: bar ? bar.vertical : false
 
@@ -32,7 +33,7 @@ Panel {
     { key: "check", label: "Dry run", icon: "󰈈", when: true, enabled: true },
     { key: "log", label: "Show log", icon: "󰦪", when: true, enabled: true },
     { key: "connect", label: "Connect Google", icon: "󰌋", when: true, enabled: backupState !== "running" },
-    { key: "setup", label: "Set up with my agent", icon: "󰒓", when: backupState === "never", enabled: backupState !== "running" }
+    { key: "setup", label: "Set up with my agent", icon: "󰒓", when: !backup.doc || backup.doc.lastSuccessAt === null, enabled: backupState !== "running" }
   ].filter(function(a) { return a.when })
 
   function runAction(key) {
@@ -94,12 +95,14 @@ Panel {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: Model.icon(root.backupState, backup.installed)
+    text: Model.icon(root.hasStatusError ? "failure" : root.backupState, backup.installed)
     labelText: root.barLabel
     slotSize: root.barLabel === "" ? Style.bar.iconSlot : Style.bar.iconSlot + labelMetrics.advanceWidth + Style.space(4)
     active: root.alert
     dimmed: !backup.installed
-    tooltipText: root.opened ? "" : Model.tooltip(backup.installed, root.backupState, backup.doc, backup.nowSec)
+    tooltipText: root.opened ? "" : (root.hasStatusError
+      ? Model.PRODUCT_NAME + ": " + backup.lastError
+      : Model.tooltip(backup.installed, root.backupState, backup.doc, backup.nowSec))
     onPressed: function(buttonCode) {
       if (buttonCode === Qt.RightButton) backup.refresh()
       else root.toggle()
@@ -151,14 +154,16 @@ Panel {
             id: hero
             width: parent.width
             title: Model.PRODUCT_NAME
-            meta: backup.installed ? Model.headline(root.backupState, backup.doc, backup.nowSec) : "Not installed"
+            meta: !backup.installed ? "Not installed"
+              : (root.hasStatusError && backup.doc === null ? "Status check failed"
+                : Model.headline(root.backupState, backup.doc, backup.nowSec))
             foreground: root.foreground
             fontFamily: root.fontFamily
             iconOpacity: backup.installed ? 1.0 : 0.5
             iconComponent: Component {
               Text {
                 textFormat: Text.PlainText
-                text: Model.icon(root.backupState, backup.installed)
+                text: Model.icon(root.hasStatusError ? "failure" : root.backupState, backup.installed)
                 color: root.alert ? root.urgent : root.foreground
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.display
@@ -346,15 +351,23 @@ Panel {
   }
 
   component InfoPair: Row {
+    id: pairRow
     property string label: ""
     property string value: ""
 
     width: parent.width
     spacing: Style.space(8)
 
-    InfoLabel { text: label }
-    Item { width: Math.max(0, parent.width - parent.children[0].implicitWidth - parent.children[2].implicitWidth - parent.spacing * 2); height: 1 }
-    InfoValue { text: value }
+    InfoLabel { id: pairLabel; text: pairRow.label }
+    Item {
+      width: Math.max(0, pairRow.width - pairLabel.implicitWidth - pairValue.width - pairRow.spacing * 2)
+      height: 1
+    }
+    InfoValue {
+      id: pairValue
+      text: pairRow.value
+      width: Math.min(implicitWidth, Math.max(0, pairRow.width - pairLabel.implicitWidth - pairRow.spacing * 2))
+    }
   }
 
   component InfoLabel: Text {

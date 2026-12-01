@@ -22,14 +22,15 @@ Item {
   readonly property bool busy: statusProcess.running
   readonly property int refreshIntervalSec: intSetting("refreshIntervalSec", 60, 15, 3600)
 
-  // A login shell finds ~/.local/bin, where the installer puts the command,
-  // the same reason Util.execArgv uses `bash -l`. The script is constant;
-  // arguments stay positional, and 127 means "not installed".
-  readonly property var statusCommand: ["bash", "-lc",
-    'command -v drive-backup >/dev/null 2>&1 || exit 127; exec drive-backup "$@"',
+  // Look in ~/.local/bin without running a login shell so user profile scripts
+  // cannot pollute JSON stdout. Exit 69 uniquely signals "not installed" so a
+  // missing sub-tool inside drive-backup (exit 127) surfaces as an error.
+  readonly property var statusCommand: ["bash", "-c",
+    'PATH="$HOME/.local/bin:$PATH"; command -v drive-backup >/dev/null 2>&1 || exit 69; exec drive-backup "$@"',
     "bash", "status", "--json"]
 
   property bool _refreshPending: false
+  property bool _statusTimedOut: false
 
   function setting(name, fallback) {
     var value = settings ? settings[name] : undefined
@@ -57,6 +58,7 @@ Item {
       _refreshPending = true
       return
     }
+    _statusTimedOut = false
     statusProcess.running = true
   }
 
@@ -103,8 +105,8 @@ Item {
     onTriggered: root.refresh()
   }
 
-  // Right after an action: once soon, and once more when a run has had time
-  // to write its "running" summary.
+  // Right after an action: poll briefly until the run writes its "running"
+  // summary (up to 12 s), then stop early once the running timer takes over.
   Timer {
     id: afterAction
     property int ticks: 0
@@ -113,7 +115,28 @@ Item {
     onTriggered: {
       ticks += 1
       root.refresh()
-      if (ticks >= 3) stop()
+      if (ticks >= 6 || root.backupState === "running") stop()
+    }
+  }
+
+  // Guard against a hung status command blocking future refreshes indefinitely.
+  Timer {
+    id: statusTimeout
+    interval: 15000
+    repeat: false
+    running: statusProcess.running
+    onTriggered: {
+      if (!statusProcess.running) return
+      root._statusTimedOut = true
+      statusProcess.running = false
+      root.nowSec = Date.now() / 1000
+      root.installed = true
+      root.loaded = true
+      root.lastError = "Status check timed out."
+      if (root._refreshPending) {
+        root._refreshPending = false
+        Qt.callLater(root.refresh)
+      }
     }
   }
 
@@ -124,8 +147,12 @@ Item {
     stdout: StdioCollector { id: statusStdout; waitForEnd: true }
     stderr: StdioCollector { id: statusStderr; waitForEnd: true }
     onExited: function(exitCode) {
+      if (root._statusTimedOut) {
+        root._statusTimedOut = false
+        return
+      }
       root.nowSec = Date.now() / 1000
-      if (exitCode === 127) {
+      if (exitCode === 69) {
         root.installed = false
         root.loaded = true
         root.doc = null
