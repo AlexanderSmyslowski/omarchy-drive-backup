@@ -10,14 +10,16 @@ it does no backing up of its own.
 
 ## What it shows
 
-**Bar:** a cloud icon and the hours since the last successful backup, using
-the same rules as the tool's Waybar module:
+**Bar:** a cloud icon and the hours since the last successful backup, with a separate state for cancelled and interrupted runs:
 
 | State   | When                                   | Bar           |
 |---------|----------------------------------------|---------------|
 | success | last success less than 36 hours ago    | cloud-check, `3h` |
 | running | a backup is running                    | cloud-sync    |
 | failure | the last run failed                    | cloud-alert in the theme's urgent color |
+| cancelled | last run was cancelled | cloud-alert |
+| interrupted | last run ended unexpectedly | cloud-alert |
+| unknown | status check failed | cloud-alert |
 | stale   | last success 36 hours ago or more      | cloud-alert in the theme's urgent color |
 | never   | no successful backup yet               | cloud-outline |
 
@@ -51,13 +53,12 @@ If the command is not installed, the panel shows the install commands instead.
 
   ```bash
   git clone https://github.com/AlexanderSmyslowski/gdrive-tiger-backup.git &&
-    git -C gdrive-tiger-backup checkout --detach e6b54962ebb68c0e0760af227ac4f2e1cf9f4b24 &&
+    git -C gdrive-tiger-backup checkout --detach f143334e75eafa70ecfc20679ecc3bab30c613c3 &&
     gdrive-tiger-backup/packaging/linux/install.sh
   drive-backup agent     # or by hand: drive-backup setup
   ```
 
-  The checkout pins the exact commit of release v2.11.1, which this plugin version was tested with, so
-  you run reviewed code. The installer puts the command into `~/.local/bin`. See its
+  The checkout pins the exact commit of release v2.11.3. The installer puts the command into `~/.local/bin`. See its
   `docs/linux.md` for details.
 
 ## Install

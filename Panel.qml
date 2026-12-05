@@ -24,16 +24,16 @@ Panel {
   readonly property string backupState: backup.backupState
   readonly property bool hasStatusError: backup.installed && backup.lastError !== ""
   readonly property bool alert: backup.installed && (Model.isAlert(backupState) || hasStatusError)
-  readonly property string barLabel: backup.installed && !vertical ? Model.barLabel(backup.doc, backup.nowSec) : ""
+  readonly property string barLabel: backup.installed && !hasStatusError && !vertical ? Model.barLabel(backup.doc, backup.nowSec) : ""
   readonly property bool vertical: bar ? bar.vertical : false
 
   // Actions in panel order; `when` hides one, `enabled` dims it.
   readonly property var actions: [
-    { key: "run", label: "Back up now", icon: "󰅧", when: true, enabled: backupState !== "running" },
+    { key: "run", label: "Back up now", icon: "󰅧", when: true, enabled: !backup.lastKnownRunning },
     { key: "check", label: "Dry run", icon: "󰈈", when: true, enabled: true },
     { key: "log", label: "Show log", icon: "󰦪", when: true, enabled: true },
-    { key: "connect", label: "Connect Google", icon: "󰌋", when: true, enabled: backupState !== "running" },
-    { key: "setup", label: "Set up with my agent", icon: "󰒓", when: !backup.doc || backup.doc.lastSuccessAt === null, enabled: backupState !== "running" }
+    { key: "connect", label: "Connect Google", icon: "󰌋", when: true, enabled: !backup.lastKnownRunning },
+    { key: "setup", label: "Set up with my agent", icon: "󰒓", when: !backup.doc || backup.doc.lastSuccessAt === null, enabled: !backup.lastKnownRunning }
   ].filter(function(a) { return a.when })
 
   function runAction(key) {
@@ -155,7 +155,7 @@ Panel {
             width: parent.width
             title: Model.PRODUCT_NAME
             meta: !backup.installed ? "Not installed"
-              : (root.hasStatusError && backup.doc === null ? "Status check failed"
+              : (root.hasStatusError ? (backup.doc ? "Status check failed · last known details below" : "Status check failed")
                 : Model.headline(root.backupState, backup.doc, backup.nowSec))
             foreground: root.foreground
             fontFamily: root.fontFamily
@@ -240,7 +240,7 @@ Panel {
                 color: root.foreground
               }
             }
-            InfoPair { label: "Last run"; value: Model.lastRunText(backup.doc, backup.nowSec) }
+            InfoPair { label: "Last run"; value: Model.lastRunText(backup.doc) }
             InfoPair { label: "Last success"; value: backup.doc ? Model.timeWithAgo(backup.doc.lastSuccessAt, backup.nowSec) : "–" }
             InfoPair { label: "Schedule"; value: Model.scheduleText(backup.doc) }
           }

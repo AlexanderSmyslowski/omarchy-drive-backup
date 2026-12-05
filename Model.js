@@ -9,7 +9,7 @@ var PRODUCT_NAME = "Drive Backup"
 var COMMAND = "drive-backup"
 
 var INSTALL_HINT = "git clone https://github.com/AlexanderSmyslowski/gdrive-tiger-backup.git &&\n"
-  + "  git -C gdrive-tiger-backup checkout --detach e6b54962ebb68c0e0760af227ac4f2e1cf9f4b24 &&\n"
+  + "  git -C gdrive-tiger-backup checkout --detach f143334e75eafa70ecfc20679ecc3bab30c613c3 &&\n"
   + "  gdrive-tiger-backup/packaging/linux/install.sh\n"
   + "drive-backup agent"
 
@@ -21,10 +21,24 @@ var ICONS = {
   success: String.fromCodePoint(0xF0160),   // cloud-check
   running: String.fromCodePoint(0xF063F),   // cloud-sync
   failure: String.fromCodePoint(0xF09E0),   // cloud-alert
+  cancelled: String.fromCodePoint(0xF09E0),
+  interrupted: String.fromCodePoint(0xF09E0),
   stale: String.fromCodePoint(0xF09E0),     // cloud-alert
   never: String.fromCodePoint(0xF0163),     // cloud-outline
   missing: String.fromCodePoint(0xF0164),   // cloud-off-outline
   unknown: String.fromCodePoint(0xF0163)
+}
+
+// Omarchy's terminal launcher evaluates one shell command. Quote the whole
+// search path so spaces, apostrophes and shell punctuation stay in the value.
+function terminalCommand(path, action) {
+  return "PATH='" + path.split("'").join("'\"'\"'") + "' drive-backup " + action
+}
+
+function statusReadError(stderr, stdout) {
+  var message = text(stderr).trim() || text(stdout).trim() || "Status check failed."
+  message = message.replace(/\s+/g, " ")
+  return message.length > 160 ? message.substring(0, 157) + "…" : message
 }
 
 function epoch(value) {
@@ -85,19 +99,17 @@ function hoursSince(t, nowSec) {
   return t === null || t === undefined ? null : Math.max(0, Math.floor((nowSec - t) / 3600))
 }
 
-// Mirrors the Waybar module: running, failure, never, stale (36 h), success.
-function classify(doc, nowSec) {
-  if (!doc) return "unknown"
+function classify(doc, nowSec, lastError) {
+  if (lastError || !doc) return "unknown"
   var hours = hoursSince(doc.lastSuccessAt, nowSec)
-  if (doc.status === "running") return "running"
-  if (doc.status === "failure") return "failure"
+  if (["running", "failure", "cancelled", "interrupted"].indexOf(doc.status) !== -1) return doc.status
   if (doc.lastSuccessAt === null) return "never"
   if (hours >= STALE_HOURS) return "stale"
   return "success"
 }
 
 function isAlert(state) {
-  return state === "failure" || state === "stale"
+  return ["failure", "stale", "cancelled", "interrupted"].indexOf(state) !== -1
 }
 
 function icon(state, installed) {
@@ -144,6 +156,8 @@ function headline(state, doc, nowSec) {
   case "running":
     return doc && doc.progress && doc.progress.percent !== null
       ? "Backing up · " + doc.progress.percent + " %" : "Backing up…"
+  case "cancelled": return "Last backup cancelled"
+  case "interrupted": return "Last backup interrupted"
   case "failure": return "Last backup failed"
   case "never": return "No successful backup yet"
   case "stale": return "Last success " + ago(doc.lastSuccessAt, nowSec)
@@ -152,7 +166,7 @@ function headline(state, doc, nowSec) {
   return "Checking…"
 }
 
-function lastRunText(doc, nowSec) {
+function lastRunText(doc) {
   if (!doc || !doc.lastRun) return "never"
   var t = doc.lastRun.finishedAt !== null ? doc.lastRun.finishedAt : doc.lastRun.startedAt
   var when = t === null ? "" : formatTime(t)
@@ -207,6 +221,8 @@ function tooltip(installed, state, doc, nowSec) {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    statusReadError: statusReadError,
+    terminalCommand: terminalCommand,
     parseStatus: parseStatus,
     classify: classify,
     barLabel: barLabel,
