@@ -65,15 +65,11 @@ shell's live reload failed on that alpha image (built-in plugins too, with
 
 ## Guessed or open
 
-- **Exit code 127 for "not installed"**: the status call runs the constant
-  script `command -v drive-backup || exit 127; exec drive-backup "$@"`
-  in `bash -lc`, with `status --json` as positional arguments. If the command
-  exists but its engine is missing, the tool exits 1 with a message; the panel
-  shows that message as an error, not the install hint.
-- **Terminal strings**: the floating-terminal launcher runs its argument
-  through `bash -c`. The strings passed are constants
-  (`drive-backup check|log|connect`), never data, so this is the
-  same exposure as the built-ins that call it.
+- **Command lookup**: the status command and actions use the session PATH with
+  `~/.local/bin` first. The status wrapper reserves exit 69 for a missing
+  command. A missing dependency reported by the engine surfaces as an error.
+- **Terminal actions**: the floating-terminal launcher uses `bash -c`. The
+  widget quotes the search path and supplies a fixed subcommand.
 - **Glyphs**: Nerd Font Material Design code points (cloud-check U+F0160,
   cloud-sync U+F063F, cloud-alert U+F09E0, cloud-outline U+F0163,
   cloud-off-outline U+F0164) are from memory; a wrong one only looks wrong.

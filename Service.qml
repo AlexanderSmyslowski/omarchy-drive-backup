@@ -18,15 +18,18 @@ Item {
   property string lastError: ""
   property real nowSec: Date.now() / 1000
 
-  readonly property string backupState: loaded ? Model.classify(doc, nowSec) : "unknown"
+  readonly property string backupState: loaded ? Model.classify(doc, nowSec, lastError) : "unknown"
+  // A read failure cannot confirm that the previous backup stopped.
+  readonly property bool lastKnownRunning: doc !== null && doc.status === "running"
   readonly property bool busy: statusProcess.running
   readonly property int refreshIntervalSec: intSetting("refreshIntervalSec", 60, 15, 3600)
 
   // Look in ~/.local/bin without running a login shell so user profile scripts
   // cannot pollute JSON stdout. Exit 69 uniquely signals "not installed" so a
   // missing sub-tool inside drive-backup (exit 127) surfaces as an error.
+  readonly property string drivePath: Quickshell.env("HOME") + "/.local/bin:" + Quickshell.env("PATH")
   readonly property var statusCommand: ["bash", "-c",
-    'PATH="$HOME/.local/bin:$PATH"; command -v drive-backup >/dev/null 2>&1 || exit 69; exec drive-backup "$@"',
+    'command -v drive-backup >/dev/null 2>&1 || exit 69; exec drive-backup "$@"',
     "bash", "status", "--json"]
 
   property bool _refreshPending: false
@@ -41,11 +44,6 @@ Item {
     var n = parseInt(String(setting(name, fallback)), 10)
     if (!isFinite(n)) n = fallback
     return Math.max(min, Math.min(max, n))
-  }
-
-  function elide(value) {
-    var s = String(value || "").replace(/\s+/g, " ").trim()
-    return s.length > 160 ? s.substring(0, 157) + "…" : s
   }
 
   function kick() {
@@ -65,27 +63,27 @@ Item {
   // Back up now. Detached, so the backup keeps running if the shell restarts;
   // the engine's own lock refuses a second run.
   function backUpNow() {
-    if (!installed || backupState === "running") return
-    Util.execArgv(["drive-backup", "run"])
+    if (!installed || lastKnownRunning) return
+    Util.execArgv(["env", "PATH=" + drivePath, Model.COMMAND, "run"])
     kick()
   }
 
   // Commands that print to a person run in Omarchy's floating terminal, the
-  // way built-in plugins do it. The strings are constants.
+  // way built-in plugins do it. Only the fixed subcommand is shell syntax.
   function openTerminal(command) {
-    Util.execArgv(["omarchy-launch-floating-terminal-with-presentation", command])
+    Util.execArgv(["omarchy-launch-floating-terminal-with-presentation", Model.terminalCommand(drivePath, command)])
     kick()
   }
 
-  function dryRun() { if (installed) openTerminal("drive-backup check") }
-  function showLog() { if (installed) openTerminal("drive-backup log") }
-  function connectGoogle() { if (installed) openTerminal("drive-backup connect") }
+  function dryRun() { if (installed) openTerminal("check") }
+  function showLog() { if (installed) openTerminal("log") }
+  function connectGoogle() { if (installed) openTerminal("connect") }
   // First setup goes to the user's AI agent, which guides them through
   // Google's console. It opens a window of its own, or Omarchy's agents
   // panel when no default agent is chosen yet, so no terminal here.
   function setUp() {
     if (!installed) return
-    Util.execArgv(["drive-backup", "agent"])
+    Util.execArgv(["env", "PATH=" + drivePath, Model.COMMAND, "agent"])
     kick()
   }
 
@@ -101,7 +99,7 @@ Item {
   Timer {
     interval: 10000
     repeat: true
-    running: root.backupState === "running"
+    running: root.lastKnownRunning
     onTriggered: root.refresh()
   }
 
@@ -115,7 +113,7 @@ Item {
     onTriggered: {
       ticks += 1
       root.refresh()
-      if (ticks >= 6 || root.backupState === "running") stop()
+      if (ticks >= 6 || root.lastKnownRunning) stop()
     }
   }
 
@@ -128,31 +126,35 @@ Item {
     onTriggered: {
       if (!statusProcess.running) return
       root._statusTimedOut = true
+      killTimeout.restart()
       statusProcess.running = false
       root.nowSec = Date.now() / 1000
       root.installed = true
       root.loaded = true
       root.lastError = "Status check timed out."
-      if (root._refreshPending) {
-        root._refreshPending = false
-        Qt.callLater(root.refresh)
-      }
     }
+  }
+
+  Timer {
+    id: killTimeout
+    interval: 2000
+    onTriggered: if (root._statusTimedOut && statusProcess.running) statusProcess.signal(9)
   }
 
   Process {
     id: statusProcess
     running: false
+    environment: ({ PATH: root.drivePath })
     command: root.statusCommand
     stdout: StdioCollector { id: statusStdout; waitForEnd: true }
     stderr: StdioCollector { id: statusStderr; waitForEnd: true }
     onExited: function(exitCode) {
-      if (root._statusTimedOut) {
-        root._statusTimedOut = false
-        return
-      }
+      killTimeout.stop()
       root.nowSec = Date.now() / 1000
-      if (exitCode === 69) {
+      if (root._statusTimedOut) {
+        // Keep the timeout diagnostic, then drain any refresh requested during shutdown.
+        root._statusTimedOut = false
+      } else if (exitCode === 69) {
         root.installed = false
         root.loaded = true
         root.doc = null
@@ -170,7 +172,7 @@ Item {
       } else {
         root.installed = true
         root.loaded = true
-        root.lastError = root.elide(statusStderr.text || statusStdout.text || "Status check failed.")
+        root.lastError = Model.statusReadError(statusStderr.text, statusStdout.text)
       }
       if (root._refreshPending) {
         root._refreshPending = false
