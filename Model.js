@@ -9,7 +9,7 @@ var PRODUCT_NAME = "Drive Backup"
 var COMMAND = "drive-backup"
 
 var INSTALL_HINT = "git clone https://github.com/AlexanderSmyslowski/gdrive-tiger-backup.git &&\n"
-  + "  git -C gdrive-tiger-backup checkout --detach 6b883b339ce6c7c1f630039d939f96d316279b13 &&\n"
+  + "  git -C gdrive-tiger-backup checkout --detach 809878ebfea288d694445868536d0e5bc034cd43 &&\n"
   + "  gdrive-tiger-backup/packaging/linux/install.sh\n"
   + "drive-backup agent"
 
