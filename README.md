@@ -53,12 +53,12 @@ If the command is not installed, the panel shows the install commands instead.
 
   ```bash
   git clone https://github.com/AlexanderSmyslowski/gdrive-tiger-backup.git &&
-    git -C gdrive-tiger-backup checkout --detach 809878ebfea288d694445868536d0e5bc034cd43 &&
+    git -C gdrive-tiger-backup checkout --detach 7d672859f378784ce6665b1156d767277a72a409 &&
     gdrive-tiger-backup/packaging/linux/install.sh
   drive-backup agent     # or by hand: drive-backup setup
   ```
 
-  The checkout pins the exact commit of release v2.12.1. The installer puts the command into `~/.local/bin`. See its
+  The checkout pins the exact commit of release v2.12.2. The installer puts the command into `~/.local/bin`. See its
   `docs/linux.md` for details.
 
 ## Install
